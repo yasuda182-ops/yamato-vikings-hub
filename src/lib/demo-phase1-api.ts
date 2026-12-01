@@ -30,6 +30,7 @@ import type { Phase1Api, SessionState } from './phase1-api';
 import type { PracticePaymentMember, PracticePaymentState } from './practice-payments';
 import { generateTeams as generateBalancedTeams, type TeamGenerationParticipant } from './team-generation';
 import { createDemoAnnualAwards } from './demo-annual-awards';
+import { createDemoNotifications } from './demo-notifications';
 
 const demoSession = { access_token: 'demo' } as Session;
 
@@ -417,6 +418,7 @@ function buildDemoPracticePayment(): PracticePaymentState {
 }
 
 export const demoPhase1Api: Phase1Api = {
+  ...createDemoNotifications(() => state),
   ...createDemoAnnualAwards(() => state),
   async getAttendanceRanking(year) {
     const awards = await this.getAnnualAwards(new Date().getFullYear());

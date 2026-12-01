@@ -7,5 +7,7 @@
   },
   "fmt": {
     "singleQuote": true
-  }
+  },
+  "nodeModulesDir": "none",
+  "lock": true
 }

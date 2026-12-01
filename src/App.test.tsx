@@ -835,6 +835,13 @@ function createApi(initialState: SessionState, options: { event?: Partial<EventS
     manageAnnualAwards: async () => undefined,
     getAnnualAwardResults: async () => ({ rankings: [], comments: [], responseCount: 0 }),
     getAttendanceRanking: async () => ({ years: [], rankings: [] }),
+    getNotifications: async () => ({ canManage: false, deviceEnabled: false, configured: false, publicKey: '', settings: null, subscribedMembers: 0, events: [], inbox: [] }),
+    savePushSubscription: async () => {},
+    disablePushSubscription: async () => {},
+    saveNotificationSettings: async () => {},
+    previewAnnouncement: async () => ({ recipients: 0 }),
+    sendAnnouncement: async () => ({ recipients: 0 }),
+    sendTestNotification: async () => {},
     markPracticePaymentPaid: async (eventId) => {
       if (!state.selectedMember) throw new Error('Select a member profile before reporting payment');
       if (eventId !== event.id) throw new Error('Practice event not found');

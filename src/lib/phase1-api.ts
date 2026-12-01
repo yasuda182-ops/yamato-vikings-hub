@@ -25,6 +25,7 @@ import type { PracticePaymentState } from './practice-payments';
 import type { AnnualAwardsState, AnnualAwardsResults, AwardVote, ManageAwardSurvey } from './annual-awards';
 import type { AttendanceRanking } from './attendance-ranking';
 import type { UnpaidPractice } from './practice-payments';
+import type { AnnouncementDraft, NotificationSettings, NotificationState, PushSubscriptionInput } from './notifications';
 
 export type SessionState = {
   hasAccess: boolean;
@@ -73,6 +74,13 @@ export type Phase1Api = {
   manageAnnualAwards: (input: ManageAwardSurvey) => Promise<void>;
   getAnnualAwardResults: (surveyId: string) => Promise<AnnualAwardsResults>;
   getAttendanceRanking: (year: number | null) => Promise<AttendanceRanking>;
+  getNotifications: (endpoint: string | null) => Promise<NotificationState>;
+  savePushSubscription: (subscription: PushSubscriptionInput) => Promise<void>;
+  disablePushSubscription: (endpoint: string) => Promise<void>;
+  saveNotificationSettings: (settings: NotificationSettings) => Promise<void>;
+  previewAnnouncement: (draft: AnnouncementDraft) => Promise<{ recipients: number }>;
+  sendAnnouncement: (draft: AnnouncementDraft, requestId: string) => Promise<{ recipients: number }>;
+  sendTestNotification: () => Promise<void>;
 };
 
 let supabaseClient: ReturnType<typeof createSupabaseBrowserClient> | null = null;
@@ -136,6 +144,13 @@ function normalizePracticePaymentState(value: Partial<PracticePaymentState> | nu
 }
 
 export const phase1Api: Phase1Api = {
+  async getNotifications(endpoint) { return (await invokeFunction<{ result: NotificationState }>('notifications', { action: 'state', endpoint })).result; },
+  async savePushSubscription(subscription) { await invokeFunction('notifications', { action: 'subscribe', subscription }); },
+  async disablePushSubscription(endpoint) { await invokeFunction('notifications', { action: 'unsubscribe', endpoint }); },
+  async saveNotificationSettings(settings) { await invokeFunction('notifications', { action: 'settings', settings }); },
+  async previewAnnouncement(draft) { return (await invokeFunction<{ result: { recipients: number } }>('notifications', { action: 'preview', ...draft })).result; },
+  async sendAnnouncement(draft, requestId) { return (await invokeFunction<{ result: { recipients: number } }>('notifications', { action: 'send', ...draft, requestId })).result; },
+  async sendTestNotification() { await invokeFunction('notifications', { action: 'test' }); },
   async getAttendanceRanking(year) {
     return (await invokeFunction<{ ranking: AttendanceRanking }>('attendance-ranking', { year })).ranking;
   },
